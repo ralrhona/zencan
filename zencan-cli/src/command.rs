@@ -171,6 +171,7 @@ pub enum NmtAction {
     ResetComms,
     Start,
     Stop,
+    Preop,
 }
 
 #[derive(Args, Clone, Copy, Debug)]
