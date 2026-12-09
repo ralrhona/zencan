@@ -161,6 +161,10 @@ impl From<TryFromSliceError> for MismatchedSizeError {
 
 fn convert_write_value_to_bytes(data_type: SdoDataType, value: &str) -> Result<Vec<u8>, String> {
     match data_type {
+        SdoDataType::U64 => {
+            let num = clap_num::maybe_hex::<u64>(value)?;
+            Ok(num.to_le_bytes().to_vec())
+        }
         SdoDataType::U32 => {
             let num = clap_num::maybe_hex::<u32>(value)?;
             Ok(num.to_le_bytes().to_vec())
@@ -172,6 +176,10 @@ fn convert_write_value_to_bytes(data_type: SdoDataType, value: &str) -> Result<V
         SdoDataType::U8 => {
             let num = clap_num::maybe_hex::<u8>(value)?;
             Ok(vec![num])
+        }
+        SdoDataType::I64 => {
+            let num = value.parse::<i64>().map_err(|e| e.to_string())?;
+            Ok(num.to_le_bytes().to_vec())
         }
         SdoDataType::I32 => {
             let num = value.parse::<i32>().map_err(|e| e.to_string())?;
@@ -209,6 +217,7 @@ fn convert_read_bytes_to_string(
     }
 
     match data_type {
+        SdoDataType::U64 => Ok(hex_int(u64::from_le_bytes(bytes.try_into()?), as_hex)),
         SdoDataType::U32 => Ok(hex_int(u32::from_le_bytes(bytes.try_into()?), as_hex)),
         SdoDataType::U16 => Ok(hex_int(u16::from_le_bytes(bytes.try_into()?), as_hex)),
         SdoDataType::U8 => {
@@ -218,6 +227,7 @@ fn convert_read_bytes_to_string(
                 Err(MismatchedSizeError {})
             }
         }
+        SdoDataType::I64 => Ok(hex_int(i64::from_le_bytes(bytes.try_into()?), as_hex)),
         SdoDataType::I32 => Ok(hex_int(i32::from_le_bytes(bytes.try_into()?), as_hex)),
         SdoDataType::I16 => Ok(hex_int(i16::from_le_bytes(bytes.try_into()?), as_hex)),
         SdoDataType::I8 => {
